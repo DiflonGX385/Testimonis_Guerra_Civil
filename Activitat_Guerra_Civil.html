@@ -1,0 +1,2540 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Corresponsal — Guerra Civil Espanyola 1936</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1208;
+    --ink-light: #3d2e0f;
+    --paper: #f4edd8;
+    --paper-dark: #e8d9b8;
+    --paper-darker: #d9c89a;
+    --red: #8b1a1a;
+    --red-light: #c0392b;
+    --gold: #b8860b;
+    --gold-light: #d4a017;
+    --blue-band: #1a2744;
+    --sepia: #7a5c2e;
+    --note-yellow: #fff8d6;
+    --note-border: #c8a832;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #2a1f0e;
+    font-family: 'Special Elite', serif;
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  #game-wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── INTRO SCREEN ── */
+  #screen-intro {
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 40px 20px;
+  }
+  #screen-intro.active { display: flex; }
+
+  .masthead {
+    background: var(--paper);
+    border: 3px double var(--ink);
+    padding: 0;
+    width: 100%;
+    max-width: 760px;
+    position: relative;
+    box-shadow: 6px 6px 0 #0005, 0 0 40px #0007;
+  }
+
+  .masthead-top {
+    background: var(--blue-band);
+    color: var(--paper);
+    text-align: center;
+    padding: 8px 20px;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-family: 'Special Elite', serif;
+  }
+
+  .masthead-title {
+    text-align: center;
+    padding: 20px 20px 10px;
+    border-bottom: 4px double var(--ink);
+  }
+
+  .masthead-title h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 8vw, 72px);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+
+  .masthead-subtitle {
+    font-family: 'IM Fell English', serif;
+    font-size: clamp(12px, 2.5vw, 18px);
+    color: var(--sepia);
+    font-style: italic;
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  .masthead-date-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 20px;
+    border-bottom: 2px solid var(--ink);
+    font-size: 11px;
+    font-family: 'Special Elite', serif;
+    color: var(--ink-light);
+  }
+
+  .masthead-body {
+    padding: 24px 28px 28px;
+    display: grid;
+    grid-template-columns: 1fr 2px 1fr;
+    gap: 0 20px;
+  }
+
+  .col-divider {
+    background: var(--ink);
+    opacity: 0.3;
+  }
+
+  .intro-col h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+    color: var(--ink);
+  }
+
+  .intro-col p {
+    font-family: 'IM Fell English', serif;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--ink-light);
+    margin-bottom: 10px;
+  }
+
+  .drop-cap::first-letter {
+    float: left;
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    line-height: 0.85;
+    padding-right: 6px;
+    padding-top: 4px;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .mission-box {
+    grid-column: 1 / -1;
+    background: var(--blue-band);
+    color: var(--paper);
+    padding: 14px 20px;
+    margin-top: 16px;
+    border: 2px solid var(--gold);
+    text-align: center;
+  }
+
+  .mission-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--gold-light);
+    margin-bottom: 6px;
+  }
+
+  .mission-box p {
+    font-family: 'IM Fell English', serif;
+    font-size: 14px;
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  .start-btn {
+    margin-top: 24px;
+    background: var(--red);
+    color: var(--paper);
+    border: none;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 14px 48px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .start-btn:hover {
+    background: var(--red-light);
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .start-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+
+  .continue-btn {
+    margin-top: 10px;
+    background: var(--blue-band);
+    color: var(--paper);
+    border: none;
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 12px 36px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 4px 4px 0 var(--ink);
+    display: inline-block;
+  }
+  .continue-btn:hover {
+    background: #263c6b;
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .load-file-btn {
+    margin-top: 10px;
+    background: var(--sepia);
+    color: var(--paper);
+    border: none;
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 12px 36px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 4px 4px 0 var(--ink);
+    display: inline-block;
+  }
+  .load-file-btn:hover {
+    background: #5c4522;
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .save-load-btns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .save-load-btn {
+    background: var(--note-yellow);
+    border: 1px solid var(--note-border);
+    color: var(--ink);
+    padding: 6px 14px;
+    cursor: pointer;
+    font-family: 'Special Elite', serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+  }
+  .save-load-btn:hover { background: #fff3a0; }
+
+  /* ── MAIN GAME SCREEN ── */
+  #screen-game { padding: 10px 0; }
+  #screen-game.active { display: block; }
+
+  .game-header {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-bottom: 4px double var(--ink);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .game-header-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .game-header-info {
+    font-size: 11px;
+    color: var(--sepia);
+    text-align: right;
+    line-height: 1.5;
+  }
+
+  .notes-toggle-btn {
+    background: var(--note-yellow);
+    border: 1px solid var(--note-border);
+    color: var(--ink);
+    padding: 6px 14px;
+    cursor: pointer;
+    font-family: 'Special Elite', serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+  }
+  .notes-toggle-btn:hover { background: #fff3a0; }
+
+  /* MAP */
+  .game-map-area {
+    background: var(--paper-dark);
+    border: 2px solid var(--ink);
+    padding: 16px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .map-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--sepia);
+    margin-bottom: 12px;
+    text-align: center;
+    border-bottom: 1px solid var(--paper-darker);
+    padding-bottom: 8px;
+  }
+
+  .map-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .location-card {
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    padding: 12px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    position: relative;
+  }
+  .location-card:hover {
+    background: var(--paper-dark);
+    transform: translateY(-2px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .location-card.visited {
+    border-color: var(--gold);
+  }
+  .location-card.visited::after {
+    content: '✓';
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    color: var(--gold);
+    font-size: 12px;
+    font-family: sans-serif;
+  }
+  .location-card.locked {
+    opacity: 0.5;
+    cursor: not-allowed;
+    filter: grayscale(0.3);
+  }
+
+  .loc-icon {
+    font-size: 28px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .loc-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    display: block;
+  }
+
+  .loc-city {
+    font-family: 'IM Fell English', serif;
+    font-size: 11px;
+    color: var(--sepia);
+    font-style: italic;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .loc-band {
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    margin-top: 5px;
+    display: inline-block;
+    border: 1px solid;
+  }
+  .loc-band.republican { color: var(--red); border-color: var(--red); }
+  .loc-band.nationalist { color: var(--blue-band); border-color: var(--blue-band); }
+  .loc-band.international { color: var(--sepia); border-color: var(--sepia); }
+
+  /* DIALOGUE */
+  #screen-dialogue { padding: 0; }
+  #screen-dialogue.active { display: block; }
+
+  .dialogue-wrapper {
+    background: var(--paper);
+    border: 3px double var(--ink);
+    box-shadow: 6px 6px 0 rgba(0,0,0,0.1), 0 0 20px rgba(0,0,0,0.2);
+    margin-bottom: 30px;
+  }
+
+  .dialogue-header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 10px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .dialogue-location {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .dialogue-back-btn {
+    background: transparent;
+    border: 1px solid var(--paper-dark);
+    color: var(--paper);
+    padding: 4px 12px;
+    cursor: pointer;
+    font-family: 'Special Elite', serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+  }
+  .dialogue-back-btn:hover { background: #ffffff22; }
+
+  .dialogue-scene {
+    padding: 24px 36px;
+    border-bottom: 1px solid var(--paper-darker);
+  }
+
+  .scene-desc {
+    font-family: 'IM Fell English', serif;
+    font-size: 16px;
+    line-height: 1.85;
+    color: #2a1f0e;
+    font-style: italic;
+  }
+
+  .character-panel {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 24px 36px;
+    border-bottom: 1px solid var(--paper-darker);
+  }
+
+  .character-avatar {
+    width: 60px;
+    height: 60px;
+    border: 2px solid var(--ink);
+    background: var(--paper-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    flex-shrink: 0;
+  }
+
+  .character-info { flex: 1; }
+
+  .character-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .character-role {
+    font-family: 'IM Fell English', serif;
+    font-size: 12px;
+    color: var(--sepia);
+    font-style: italic;
+    margin-bottom: 8px;
+  }
+
+  .speech-bubble {
+    background: var(--paper-dark);
+    border: 1px solid var(--paper-darker);
+    padding: 12px 14px;
+    font-family: 'IM Fell English', serif;
+    font-size: 16px;
+    line-height: 1.85;
+    color: var(--ink);
+    font-style: normal;
+    position: relative;
+  }
+  .speech-bubble::before {
+    content: '"';
+    position: absolute;
+    top: -8px;
+    left: 10px;
+    font-family: 'Playfair Display', serif;
+    font-size: 40px;
+    color: var(--sepia);
+    line-height: 1;
+    opacity: 0.4;
+  }
+
+  .questions-area {
+    padding: 28px 36px;
+    background: var(--paper);
+  }
+
+  .questions-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--sepia);
+    margin-bottom: 10px;
+  }
+
+  .question-btn {
+    display: block;
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--paper-darker);
+    border-left: 3px solid var(--sepia);
+    color: var(--ink);
+    text-align: left;
+    padding: 11px 14px;
+    cursor: pointer;
+    font-family: 'IM Fell English', serif;
+    font-size: 16px;
+    margin-bottom: 8px;
+    transition: all 0.15s;
+    line-height: 1.6;
+  }
+  .question-btn:hover { background: var(--paper-dark); border-left-color: var(--red); }
+  .question-btn.asked { opacity: 0.45; cursor: default; border-left-color: var(--gold); }
+  .question-btn.asked::after { content: ' [ja preguntat]'; font-size: 11px; color: var(--gold); }
+
+  .answer-box {
+    background: #fdf8ee;
+    border: 1px solid var(--paper-darker);
+    border-left: 4px solid var(--red);
+    padding: 18px 20px;
+    margin-top: 10px;
+    font-family: 'IM Fell English', serif;
+    font-size: 17px;
+    line-height: 2;
+    color: #0e0a04;
+    font-style: normal;
+    display: none;
+  }
+  .answer-box.visible { display: block; }
+  .answer-quote {
+    font-style: italic;
+    font-size: 17px;
+    line-height: 2;
+    color: #0e0a04;
+  }
+  .all-asked-banner {
+    display: none;
+    background: var(--gold);
+    color: var(--ink);
+    text-align: center;
+    padding: 12px 20px;
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border: 2px solid var(--ink);
+    margin: 14px 20px;
+  }
+  .all-asked-banner.visible { display: block; }
+  .location-card.completed {
+    border-color: var(--gold);
+    background: #f5eed8;
+  }
+  .location-card.completed::after {
+    content: '✓';
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    color: var(--gold);
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .save-testimony-btn {
+    margin-top: 12px;
+    background: var(--blue-band);
+    color: var(--paper);
+    border: none;
+    padding: 8px 20px;
+    font-family: 'Special Elite', serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: none;
+  }
+  .save-testimony-btn.visible { display: block; }
+  .save-testimony-btn:hover { background: #263c6b; }
+
+  /* NOTEBOOK */
+  #notebook {
+    position: fixed;
+    right: -420px;
+    top: 0;
+    width: 380px;
+    height: 100vh;
+    background: var(--note-yellow);
+    border-left: 3px solid var(--note-border);
+    box-shadow: -6px 0 20px #0006;
+    transition: right 0.3s ease;
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #notebook.open { right: 0; }
+
+  .notebook-header {
+    background: var(--gold);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .notebook-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .notebook-close {
+    background: transparent;
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    font-family: 'Special Elite', serif;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .notebook-tabs {
+    display: flex;
+    border-bottom: 2px solid var(--note-border);
+    flex-shrink: 0;
+  }
+
+  .nb-tab {
+    flex: 1;
+    padding: 8px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-family: 'Special Elite', serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--sepia);
+    border-bottom: 3px solid transparent;
+    transition: all 0.15s;
+  }
+  .nb-tab.active { color: var(--ink); border-bottom-color: var(--red); background: #fffce0; }
+
+  .nb-panel { display: none; flex: 1; overflow-y: auto; flex-direction: column; }
+  .nb-panel.active { display: flex; }
+
+  /* Lined paper effect */
+  .nb-lined {
+    flex: 1;
+    padding: 10px 16px;
+    background-image: repeating-linear-gradient(
+      transparent, transparent 27px,
+      #d4c07044 28px
+    );
+    background-size: 100% 28px;
+    overflow-y: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #free-notes {
+    width: 100%;
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: 'IM Fell English', serif;
+    font-size: 14px;
+    line-height: 28px;
+    color: var(--ink);
+    resize: none;
+    padding: 0;
+    overflow-y: auto;
+  }
+
+  .testimony-entry {
+    border-bottom: 1px dashed var(--note-border);
+    margin: 0 12px;
+  }
+
+  .testimony-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 4px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .testimony-header:hover { background: rgba(184,134,11,0.07); }
+
+  .testimony-meta { flex: 1; min-width: 0; }
+
+  .testimony-loc {
+    font-family: 'Playfair Display', serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--sepia);
+    margin-bottom: 2px;
+  }
+
+  .testimony-char {
+    font-family: 'Special Elite', serif;
+    font-size: 11px;
+    color: var(--ink-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .testimony-question-label {
+    font-family: 'IM Fell English', serif;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--sepia);
+    margin-top: 2px;
+  }
+
+  .testimony-toggle {
+    font-size: 14px;
+    color: var(--sepia);
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: transform 0.2s;
+  }
+  .testimony-entry.open .testimony-toggle { transform: rotate(180deg); }
+
+  .testimony-body {
+    display: none;
+    padding: 0 4px 12px 4px;
+  }
+  .testimony-entry.open .testimony-body { display: block; }
+
+  .testimony-q {
+    font-family: 'Special Elite', serif;
+    font-size: 12px;
+    color: var(--sepia);
+    margin-bottom: 6px;
+    font-style: normal;
+  }
+
+  .testimony-text {
+    font-family: 'IM Fell English', serif;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.65;
+    background: var(--note-yellow);
+    border-left: 3px solid var(--note-border);
+    padding: 8px 10px;
+  }
+
+  .empty-note {
+    font-family: 'IM Fell English', serif;
+    font-size: 13px;
+    color: var(--sepia);
+    font-style: italic;
+    padding: 16px;
+    text-align: center;
+  }
+
+  /* PROGRESS BAR */
+  .progress-area {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    padding: 10px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .progress-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--sepia);
+    white-space: nowrap;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 8px;
+    background: var(--paper-darker);
+    border: 1px solid var(--paper-darker);
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--red);
+    transition: width 0.4s ease;
+  }
+
+  .progress-count {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  /* FINAL SCREEN */
+  #screen-final { padding: 0; }
+  #screen-final.active { display: block; }
+
+  .final-paper {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+  }
+
+  .final-banner {
+    background: var(--red);
+    color: var(--paper);
+    text-align: center;
+    padding: 20px;
+    border-bottom: 3px double var(--ink);
+  }
+
+  .final-banner h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .final-banner p {
+    font-family: 'IM Fell English', serif;
+    font-size: 14px;
+    font-style: italic;
+    opacity: 0.85;
+  }
+
+  .final-body {
+    padding: 24px 28px;
+  }
+
+  .final-body h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+    margin-top: 20px;
+    color: var(--ink);
+  }
+
+  .summary-card {
+    background: var(--paper-dark);
+    border: 1px solid var(--paper-darker);
+    border-left: 3px solid var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .summary-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .summary-header:hover { background: rgba(0,0,0,0.05); }
+
+  .summary-meta { flex: 1; min-width: 0; }
+
+  .summary-loc {
+    font-family: 'Playfair Display', serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--sepia);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+  }
+
+  .summary-char {
+    font-family: 'Special Elite', serif;
+    font-size: 12px;
+    color: var(--ink-light);
+  }
+
+  .summary-question-label {
+    font-family: 'IM Fell English', serif;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--ink-light);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .summary-toggle {
+    font-size: 14px;
+    color: var(--sepia);
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: transform 0.2s;
+  }
+  .summary-card.open .summary-toggle { transform: rotate(180deg); }
+
+  .summary-body {
+    display: none;
+    padding: 0 14px 14px 14px;
+    border-top: 1px dashed var(--paper-darker);
+  }
+  .summary-card.open .summary-body { display: block; }
+
+  .summary-q {
+    font-family: 'Special Elite', serif;
+    font-size: 12px;
+    color: var(--sepia);
+    margin: 10px 0 6px;
+  }
+
+  .summary-quote {
+    font-family: 'IM Fell English', serif;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.7;
+    background: var(--paper);
+    border-left: 3px solid var(--gold);
+    padding: 8px 12px;
+  }
+
+  .assignment-box {
+    background: var(--blue-band);
+    color: var(--paper);
+    padding: 20px 24px;
+    border: 2px solid var(--gold);
+    margin-top: 20px;
+  }
+
+  .assignment-box h3 {
+    color: var(--gold-light);
+    border-bottom-color: var(--gold);
+    letter-spacing: 2px;
+  }
+
+  .assignment-box ul {
+    padding-left: 20px;
+    margin-top: 10px;
+  }
+
+  .assignment-box li {
+    font-family: 'IM Fell English', serif;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--paper-dark);
+    font-style: italic;
+  }
+
+  .restart-btn {
+    display: block;
+    margin: 24px auto 0;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 12px 32px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .restart-btn:hover { background: var(--paper-dark); }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .masthead-body { grid-template-columns: 1fr; }
+    .col-divider { display: none; }
+    .map-grid { grid-template-columns: repeat(2, 1fr); }
+    #notebook { width: 300px; right: -300px; }
+  }
+
+  /* ── QUIZ ── */
+  .quiz-panel {
+    display: none;
+    background: var(--blue-band);
+    border: 2px solid var(--gold);
+    margin: 16px 20px 20px;
+    padding: 20px 22px;
+  }
+  .quiz-panel.visible { display: block; }
+  .quiz-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold-light);
+    margin-bottom: 4px;
+  }
+  .quiz-subtitle {
+    font-family: 'IM Fell English', serif;
+    font-size: 13px;
+    color: #c8b89a;
+    font-style: italic;
+    margin-bottom: 16px;
+  }
+  .quiz-question {
+    font-family: 'IM Fell English', serif;
+    font-size: 16px;
+    color: var(--paper);
+    line-height: 1.7;
+    margin-bottom: 12px;
+    font-weight: bold;
+  }
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .quiz-option {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--paper);
+    padding: 10px 14px;
+    font-family: 'IM Fell English', serif;
+    font-size: 15px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    line-height: 1.45;
+  }
+  .quiz-option:hover:not(:disabled) { background: rgba(255,255,255,0.15); border-color: var(--gold); }
+  .quiz-option.correct { background: #2a5a2a; border-color: #5aaa5a; color: #d4f4d4; cursor: default; }
+  .quiz-option.wrong { background: #5a1a1a; border-color: #aa3a3a; color: #f4d4d4; cursor: default; }
+  .quiz-option.reveal { background: #2a4a2a; border-color: #4a8a4a; color: #c4e4c4; cursor: default; opacity: 0.7; }
+  .quiz-feedback {
+    font-family: 'IM Fell English', serif;
+    font-size: 14px;
+    font-style: italic;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    display: none;
+    line-height: 1.6;
+  }
+  .quiz-feedback.ok  { display: block; background: #1a3a1a; color: #a0d4a0; border-left: 3px solid #5aaa5a; }
+  .quiz-feedback.err { display: block; background: #3a1a1a; color: #d4a0a0; border-left: 3px solid #aa3a3a; }
+  .quiz-progress {
+    font-family: 'Special Elite', serif;
+    font-size: 11px;
+    color: var(--gold-light);
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+  }
+  .quiz-next-btn {
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 24px;
+    cursor: pointer;
+    display: none;
+    transition: all 0.15s;
+  }
+  .quiz-next-btn:hover { background: var(--gold-light); }
+  .quiz-next-btn.visible { display: inline-block; }
+  .quiz-pass-banner {
+    display: none;
+    background: #1a3a1a;
+    color: #a0d4a0;
+    border: 2px solid #5aaa5a;
+    padding: 14px 18px;
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 1px;
+    margin-top: 10px;
+  }
+  .quiz-pass-banner.visible { display: block; }
+  .quiz-retry-btn {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    font-family: 'Special Elite', serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    padding: 8px 18px;
+    cursor: pointer;
+    margin-top: 10px;
+    display: none;
+    transition: all 0.15s;
+  }
+  .quiz-retry-btn:hover { background: rgba(184,134,11,0.15); }
+  .quiz-retry-btn.visible { display: inline-block; }
+  /* Back button locked style */
+  .dialogue-back-btn.locked {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  /* ── NAME MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(43, 38, 33, 0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+  }
+  .modal-overlay.active {
+    display: flex;
+  }
+  .modal-box {
+    background: var(--paper);
+    border: 3px double var(--ink);
+    padding: 30px;
+    width: 90%;
+    max-width: 450px;
+    text-align: center;
+    box-shadow: 8px 8px 0 rgba(0,0,0,0.5);
+  }
+  .modal-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--ink);
+    margin-top: 0;
+    margin-bottom: 10px;
+  }
+  .modal-box p {
+    font-size: 15px;
+    margin-bottom: 20px;
+  }
+  .modal-box input {
+    width: 80%;
+    padding: 10px;
+    font-family: 'Courier Prime', Courier, monospace;
+    font-size: 16px;
+    background: #fdfaf3;
+    border: 1px solid var(--ink);
+    outline: none;
+  }
+  .modal-box input:focus {
+    border-color: #7b2a26;
+  }
+
+  /* ── TOAST NOTIFICATIONS ── */
+  .toast-container {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10000;
+    pointer-events: none;
+  }
+  .toast {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    padding: 14px 28px;
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: auto;
+    text-align: center;
+    max-width: 500px;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .toast.success {
+    border-left: 5px solid #4a7a4a;
+  }
+  .toast.error {
+    border-left: 5px solid var(--red);
+  }
+</style>
+</head>
+<body>
+
+<!-- CUSTOM NAME MODAL -->
+<div id="name-modal-overlay" class="modal-overlay">
+  <div class="modal-box">
+    <h3>Identifiqueu-vos</h3>
+    <p>Com s'anomena el vostre grup de corresponsals?</p>
+    <input type="text" id="group-name-input" placeholder="Ex: Equip República" maxlength="30" onkeypress="if(event.key === 'Enter') submitName()">
+    <div id="name-error" style="color: darkred; font-size: 14px; margin-top: 5px; opacity: 0; transition: opacity 0.2s;">Heu d'introduir un nom per continuar.</div>
+    <div class="modal-buttons" style="margin-top: 15px;">
+      <button class="start-btn" onclick="submitName()">Confirmar</button>
+      <button class="quiz-retry-btn visible" style="margin-left: 10px; padding: 10px 28px;" onclick="closeNameModal()">Cancel·lar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container" class="toast-container"></div>
+
+<div id="game-wrapper">
+
+  <div id="screen-main" class="screen active">
+    <!-- ══════════════════════════════════
+         INTRO SCREEN
+    ══════════════════════════════════ -->
+    <div id="screen-intro">
+    <div class="masthead">
+      <div class="masthead-top">Edició Especial &nbsp;·&nbsp; La Veu del Poble &nbsp;·&nbsp; Simulació Educativa</div>
+      <div class="masthead-title">
+        <h1>El Corresponsal</h1>
+        <div class="masthead-subtitle">Un viatge periodístic per la Guerra Civil Espanyola · 1936–1939</div>
+      </div>
+      <div class="masthead-date-line">
+        <span>Vol. I &nbsp;·&nbsp; Núm. 1</span>
+        <span>Espanya, Juliol 1936</span>
+        <span>Preu: 2 ptes.</span>
+      </div>
+      <div class="masthead-body">
+        <div class="intro-col">
+          <h2>El Context</h2>
+          <p class="drop-cap" style="text-align: justify;">El juliol de 1936, un colp d'estat militar liderat pel general Francisco Franco divideix Espanya en dos bàndols: el republicà, que defensa el govern legítim, i el revoltat o "nacional", que s'oposa a aquest i busca imposar un nou Estat. Comença així una guerra civil que durarà tres anys i deixarà centenars de milers de morts.</p>
+          <p style="text-align: justify;">El conflicte atrau l'atenció de tot el món. L'Alemanya nazi i la Itàlia feixista donen suport a Franco. La Unió Soviètica i les Brigades Internacionals, formades per voluntaris de molts països del món, recolzen la República. La resta de les potències firmen un pacte de no-intervenció.</p>
+        </div>
+        <div class="col-divider"></div>
+        <div class="intro-col">
+          <h2>La Vostra Missió</h2>
+          <p style="text-align: justify;">Sou corresponsals de guerra amb un objectiu molt clar: esclarir la veritat darrere de la Guerra Civil. Per aconseguir-ho, la redacció us demana un <strong>número especial</strong>, per al qual heu de recopilar testimonis directes de ciutadans anònims que viuen la guerra en primera persona.</p>
+          <p style="text-align: justify;">Visitareu distints llocs del país —fronts de batalla, ciutats bombardejades, refugis— i entrevistareu persones reals: una mestra, un milicià, una refugiada, etc.</p>
+          <p style="text-align: justify;">Preneu notes i recolliu les seues paraules. Aquestes veus seran la matèria primera del vostre periòdic.</p>
+          <div class="mission-box">
+            <h3>Encàrrec de la Redacció</h3>
+            <p style="color: #d9c89a; font-style: normal;">Heu d'entregar un número especial de periòdic on han d'aparéixer, almenys, cinc testimonis directes.</p>
+            <p style="color: #d9c89a; font-style: normal;">Per avançar, haureu de llegir totes les respostes i completar un test. Tindreu la possibilitat de guardar els testimonis que considereu més rellevants al bloc de notes, on també podreu anotar el que necessiteu.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="intro-actions" style="margin-top: 20px; text-align: center;">
+      <button class="start-btn" onclick="startGame()">Començar la Investigació</button><br>
+      <button class="load-file-btn" id="load-file-btn" onclick="document.getElementById('import-file-input').click()">Carregar Partida</button>
+    </div>
+  </div>
+
+    <!-- ══════════════════════════════════
+         MAIN GAME SCREEN
+    ══════════════════════════════════ -->
+    <div id="screen-game" style="display: none;">
+    <div class="game-header">
+      <div class="game-header-title">La Veu del Poble</div>
+      <div class="game-header-info">
+        <div>Corresponsal: <strong id="reporter-name">—</strong></div>
+      </div>
+      <div class="save-load-btns">
+        <button class="save-load-btn" onclick="exportToFile()">💾 Guardar</button>
+        <button class="save-load-btn" onclick="document.getElementById('import-file-input').click()">📂 Carregar</button>
+        <button class="notes-toggle-btn" onclick="toggleNotebook()">📋 Bloc de Notes</button>
+      </div>
+    </div>
+
+    <div class="progress-area">
+      <span class="progress-label">Llocs completats</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <span class="progress-count"><span id="visited-count">0</span> / 9</span>
+    </div>
+
+    <div class="game-map-area">
+      <div class="map-title">⬛ Mapa de Reportatges — Espanya 1936 ⬛</div>
+      <div class="map-grid" id="location-grid">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <div id="all-visited-msg" style="display:none; text-align:center; padding:16px;">
+      <div style="background:var(--paper); border:2px solid var(--gold); padding:16px;">
+        <p style="font-family:'Playfair Display',serif; font-size:16px; color:var(--ink); margin-bottom:8px;">Heu recorregut tots els llocs. El material aconseguit és suficient.</p>
+        <button class="start-btn" style="font-size:14px; padding:10px 28px;" onclick="showFinal()">Redactar l'Edició Especial →</button>
+      </div>
+    </div>
+  </div> <!-- end screen-game -->
+</div> <!-- end screen-main -->
+
+  <!-- ══════════════════════════════════
+       DIALOGUE SCREEN
+  ══════════════════════════════════ -->
+  <div id="screen-dialogue" class="screen">
+    <div class="game-header">
+      <div class="game-header-title">La Veu del Poble</div>
+      <div class="game-header-info"><div id="dialogue-header-loc">—</div></div>
+      <div class="save-load-btns">
+        <button class="save-load-btn" onclick="exportToFile()">💾 Guardar</button>
+        <button class="save-load-btn" onclick="document.getElementById('import-file-input').click()">📂 Carregar</button>
+        <button class="notes-toggle-btn" onclick="toggleNotebook()">📋 Bloc de Notes</button>
+      </div>
+    </div>
+    <div class="dialogue-wrapper" style="text-align: justify;">
+      <div class="dialogue-header" style="text-align: justify;">
+        <span class="dialogue-location" id="dlg-location-title">—</span>
+        <button class="dialogue-back-btn locked" id="back-btn" onclick="tryGoBack()">← Tornar al Mapa</button>
+      </div>
+      <div class="dialogue-scene" style="text-align: justify;">
+        <p class="scene-desc" id="dlg-scene-desc">—</p>
+      </div>
+      <div id="character-container" style="text-align: justify;">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       FINAL SCREEN
+  ══════════════════════════════════ -->
+  <div id="screen-final" class="screen">
+    <div class="game-header">
+      <div class="game-header-title">La Veu del Poble</div>
+      <div class="game-header-info"><div>Edició especial</div></div>
+      <button class="notes-toggle-btn" onclick="toggleNotebook()">📋 Bloc de Notes</button>
+    </div>
+    <div class="final-paper">
+      <div class="final-banner">
+        <h2>Material llest per a la impremta!</h2>
+        <p>Heu completat el vostre recorregut com a corresponsals de guerra. Ací teniu un resum dels testimonis recollits.</p>
+      </div>
+      <div class="final-body">
+        <h3>Testimonis Recollits</h3>
+        <div id="final-testimonies"><!-- JS --></div>
+        <div class="assignment-box">
+          <h3>La Vostra Tasca: El Número Especial</h3>
+          <p style="font-family:'IM Fell English',serif; font-size:14px; color:var(--paper-dark); margin-bottom:10px;">
+            Useu els testimonis que heu escoltat per redactar el vostre propi periòdic de guerra (mínim 800 paraules), per la qual cosa podeu fer ús de programari com Canva o PowerPoint, entre altres. Recordeu incloure:
+          </p>
+          <ul>
+            <li style="font-style:normal">Una portada que incloga, almenys, el nom del periòdic i el logotip del mateix.</li>
+            <li style="font-style:normal">Un titular cridaner i altres elements propis d'un periòdic -nom del periòdic, data, etc. (es recomana visualitzar els exemples enllaçats a l'AV).</li>
+            <li style="font-style:normal">Almenys, 5 testimonis directes diferentes (entre cometes). A més, per tal que la narració tinga sentit, heu d'anar filant els fets i situacions que voleu comentar, per la qual cosa podeu aprofitar altres testimonis i els coneixements que heu adquirit al llarg de l'assignatura.</li>
+            <li style="font-style:normal">Una breu introducció periodística que explique el context de cada entrevista: és molt important que tot estiga organitzat i siga coherent.</li>
+            <li style="font-style:normal">La vostra signatura com a corresponsals.</li>
+          </ul>
+        </div>
+        <p style="font-family:'IM Fell English',serif; font-size:16px; color:var(--sepia); margin-top:12px; text-align:center;">
+          Recordeu consultar les notes que heu pres abans de redactar. Debatiu entre tots com voleu organitzar el número especial!
+        </p>
+        <button class="restart-btn" onclick="restartGame()">← Tornar a començar</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end game-wrapper -->
+
+<!-- ══════════════════════════════════
+     NOTEBOOK (PANEL LATERAL)
+══════════════════════════════════ -->
+<div id="notebook">
+  <div class="notebook-header">
+    <span class="notebook-title">📋 Bloc del corresponsal</span>
+    <button class="notebook-close" onclick="toggleNotebook()">✕</button>
+  </div>
+  <div class="notebook-tabs">
+    <button class="nb-tab active" onclick="switchTab('testimonies')">Testimonis</button>
+    <button class="nb-tab" onclick="switchTab('notes')">Les meues notes</button>
+    <button class="nb-tab" onclick="switchTab('context')">Context</button>
+  </div>
+  <div id="tab-testimonies" class="nb-panel active">
+    <div id="testimony-list" style="padding: 8px 0; flex:1; overflow-y:auto;">
+      <div class="empty-note">Encara no heu guardat cap testimoni.<br>Visiteu un lloc i entrevisteu els seus habitants.</div>
+    </div>
+  </div>
+  <div id="tab-notes" class="nb-panel">
+    <div class="nb-lined" style="flex:1;" style="text-align:justify">
+      <textarea id="free-notes" placeholder="Escriviu ací les vostres pròpies notes..."></textarea>
+    </div>
+  </div>
+  <div id="tab-context" class="nb-panel">
+    <div style="padding:14px 16px; overflow-y:auto; flex:1;">
+      <div style="font-family:'Playfair Display',serif; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--sepia); margin-bottom:8px;">Dates clau</div>
+      <div style="font-family:'IM Fell English',serif; font-size:13px; line-height:1.8; color:var(--ink-light);">
+        <p><strong>17-18 de juliol 1936</strong> — Cop d'estat militar. Inici de la guerra civil.</p>
+        <p><strong>Octubre 1936</strong> — Franco nomenat Cap d'Estat.</p>
+        <p><strong>Novembre 1936</strong> — Arriben les Brigades Internacionals.</p>
+        <p><strong>Abril 1937</strong> — Bombardeig de Guernica per la Legió Còndor nazi.</p>
+        <p><strong>1938</strong> — Batalla de l'Ebre (la més sagnant de la guerra).</p>
+        <p><strong>Gener 1939</strong> — Caiguda de Barcelona.</p>
+        <p><strong>1 d'abril 1939</strong> — Fi de la guerra. Victòria de Franco.</p>
+      </div>
+      <div style="font-family:'Playfair Display',serif; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--sepia); margin: 16px 0 8px;">Els dos bàndols</div>
+      <div style="font-family:'IM Fell English',serif; font-size:13px; line-height:1.8; color:var(--ink-light);">
+        <p><strong>Republicans:</strong> govern elegit democràticament. Recolzats per la URSS i les Brigades Internacionals. Incloïen un ampli sector de la població: socialistes, comunistes, anarquistes, republicans, etc.</p>
+        <p><strong>Revoltats:</strong> militars sublevats, recolzats per l'Església, els terratinents, la Falange i l'Alemanya nazi i la Itàlia feixista.</p>
+      </div>
+      <div style="font-family:'Playfair Display',serif; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--sepia); margin: 16px 0 8px;">L'exili</div>
+      <div style="font-family:'IM Fell English',serif; font-size:13px; line-height:1.8; color:var(--ink-light);">
+        <p>Aproximadament 500.000 persones van creuar la frontera amb França al final de la guerra. Altres van fugir a Mèxic. Una gran quantitat de xiquets van acabar a la URSS. Molts mai no tornaren a Espanya.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// DATA — Locations & Characters
+// ════════════════════════════════════════
+
+
+const LOCATIONS = [
+  {
+    id: 'trinxeres',
+    name: 'Trinxeres de Madrid',
+    city: 'Madrid, tardor 1936',
+    icon: '⚔️',
+    band: 'republican',
+    bandLabel: 'Zona Republicana',
+    scene: 'El fred és tallant. A pocs metres, les trinxeres del bàndol revoltat. Els milicians porten dies sense dormir. Un jove soldat et mira amb desconfiança abans d\'acceptar parlar. El soroll dels canons és constant, però ja quasi no s\'escolta. Li preguntes pel que sent, pel que ha viscut.',
+    character: {
+      name: 'Dionisio Fernández',
+      role: 'Soldat republicà, 18 anys. Llaurador de Masegoso de Tajuña.',
+      avatar: '👨',
+      intro: '«Quan van trucar a files jo tenia 17 anys. Vaig entrar a la 200a brigada. Tot és molt difícil.»',
+      questions: [
+        {
+          q: 'Com vas arribar al front?',
+          a: 'Estàvem segant, just acabant de segar, i ja sentíem les canonades a Guadalajara. Vam dir, allò és de la guerra. I al poc temps passaven camionetes: "¡Viva el comunisme, viva...!", i nosaltres no sabíem ni què era res. El front es va quedar més amunt, però van anar baixant i a l\'últim van arribar a les vores del meu poble. Em van cridar amb 17 anys. A Albalate de Zorita, que llinda amb Conca, allí ens van dur a fer la instrucció. Allí vaig complir els 18 anys. Vaig entrar a la 200a brigada, que estava a Las Rozas. Vam arribar allí i diuen: no, no entreu, que ens relleuen. I jo, com que al meu poble estàvem al front, sabia el que era un relleu. Dic, però bé, quin relleu és aquest?'
+        },
+        {
+          q: 'Com és la vida diària al front?',
+          a: 'Tot és molt difícil. Va molt malament. I llavors allò, que és que en aquest temps una persona val menys que un pollastre. No tenim medicines, no tenim manta suficient per a la nit, no tenim res. Mengem el que ens donen, i a vegades no ens donen res. I esperem. I no saps per què esperes ni quan s\'acabarà tot. Però estem ací, i els companys estan ací, i això et fa seguir endavant.'
+        },
+        {
+          q: 'Què sents quan penses en l\'enemic?',
+          a: 'A mi em diu un dia un dels polítics que venien a parlar-nos: i tu de quin partit ets? Dic, jo soc de Santa Maria Totelmón. A mi em dona igual aquells, que aquells, que els altres. Tots em donen igual. El que mane bé. Aleshores no opine res més que jo, per exemple, el que sent del meu pare, perquè ja s\'escoltava quan hi va haver unes eleccions, que fou quan va guanyar la República. I clar, doncs ja canviaven. Ja deien que manaven malament, però clar, perquè manaven al contrari d\'ells.'
+        },
+        {
+          q: 'Què penses que passarà quan acabe la guerra si mana Franco?',
+          a: 'Mira, Franco és el criminal número u del món, no d\'Espanya, del món, perquè ell per tal de guanyar, de manar, no ha pensat en les morts que hi hauria. Llavors Franco en acabar la guerra, hauria d\'indultar molt, però farà al revés com està fent ara, a afusellar. En acabar la guerra no hi haurà res de menjar, perquè tot estarà perdut. A més, és que entre la presó i l\'exèrcit estem i estaran tots els homes, tota la joventut. El meu germà va anar a la presó. El meu cosí està al front. Jo tornaré sense res.'
+        },
+        {
+          q: 'I com penses que serà la vida de les dones, per exemple la teua mare o germana, en el nou Estat si guanya Franco?',
+          a: 'Si dura va ser la postguerra per a la generalitat de la població, reconec que per a les dones serà encara més dura. Les dones treballaran a casa, cuidaran la família i treballaran moltíssim al camp, i encara que demanen la seguretat social agrària com els homes, els ho negaran. I per no dir tots els drets que tornaran a perdre, com el dret al divorci. La dona passarà a ser un individu de segona classe.'
+        }
+      ]
+    }
+  },
+  {
+    id: 'guernica',
+    name: 'Guernica en ruïnes',
+    city: 'País Basc, 26 abril 1937',
+    icon: '🔥',
+    band: 'international',
+    bandLabel: 'Zona en conflicte',
+    scene: 'El 26 d\'abril de 1937. Dilluns, dia de mercat. Els avions alemanys de la Legió Còndor han bombardejat la ciutat durant més de tres hores. Runes per tot arreu. Una dona gran està asseguda sobre el que era la paret de casa seua, mirant el no-res. Accepta parlar amb tu.',
+    character: {
+      name: 'Miren Goikoetxea',
+      role: 'Mestressa de casa, 58 anys. Veïna de Guernica.',
+      avatar: '👵',
+      intro: '«He viscut en aquesta casa quaranta anys. Ahir era una casa. Hui és terra i pedres.»',
+      questions: [
+        {
+          q: 'Què va passar el dia del bombardeig?',
+          a: 'Van sonar les campanes d\'alarma. Ja les havíem sentides altres vegades i vam pensar que seria com sempre, que passaven de llarg. Però no. Van començar a vindre els avions, un darrere l\'altre, i no paraven. Les bombes... el terra es movia com si fora aigua. Em vaig ficar baix del llit amb la meua nora i els xiquets. Quan vam eixir, el carrer ja no existia. Hi havia una biga clavada en la paret del davant. I un silenci... un silenci que t\'entrava dins de les orelles i no eixia.'
+        },
+        {
+          q: 'Hi va haver molts morts?',
+          a: 'El meu veí del número dotze. I la família del forner, tots. I diversos que estaven al mercat i no van arribar a cap soterrani... No sé quants... hi ha cossos que encara estan buscant baix dels enderrocs. Era dilluns de mercat, venia gent de tots els pobles de l\'entorn. Molta gent. Dones amb cistelles. Xiquets corrent. Veies volar les gallines del mercat i de sobte... res. El fum. I crits que no s\'assemblen a cap crit que hi hagues sentit mai.'
+        },
+        {
+          q: 'Per què creus que van bombardejar una ciutat civil?',
+          a: 'Diuen que perquè hi ha una fàbrica d\'armes a prop, però això no és veritat, ací ho saben tots. Ho van fer per espantar-nos. Per què veiem el que ens pot passar si no obeïm. Guernica és el símbol del poble basc, el nostre arbre, la nostra història. La van destruir a propòsit. Això no se li fa a una fàbrica, això se li fa a un poble. I els avions eren alemanys, no espanyols. És que venia gent de fora a matar-nos. I Franco ho va permetre.'
+        },
+        {
+          q: 'On anireu ara que no teniu casa?',
+          a: 'La meua filla viu a Bilbao. Suposo que anirem allà. Però Bilbao tampoc sé quant de temps aguantarà. El front s\'apropa. La guerra ens persegueix per tot arreu. Vam pensar que si ens quedàvem al poble estaríem més segurs, que la guerra passaria per un altre costat. La gent de les ciutats grans ja marxava, i nosaltres ens vam quedar. Gran error. La guerra no respecta ningú ni res, ni les cases, ni les esglésies, ni els mercats, ni els xiquets.'
+        },
+        {
+          q: 'Què els diríeu als que han fet això?',
+          a: 'Jo soc una dona vella i no entenc de política ni de guerres. Però sí que entenc una cosa: un xiquet mort és un xiquet mort, et diga qui et diga que la guerra era necessària. Una mare que plora sobre les ruïnes de casa seua és una mare que plora, i no hi ha ideologia que ho justifique. El que han fet ací no té nom. Si Déu existeix, que jo crec que existeix, un dia hauran de donar compte d\'açò. I jo estaré allà per veure-ho.'
+        }
+      ]
+    }
+  },
+  {
+    id: 'girona',
+    name: 'Refugi antiaeri de Girona',
+    city: 'Girona, 1939',
+    icon: '💣',
+    band: 'republican',
+    bandLabel: 'Zona Republicana',
+    scene: 'Una sèrie de bombardejos ha castigat la ciutat de Girona. En un carrer prop de les Rambles, una veïna jove recorda, amb la veu tremolosa, els mesos que passaven als refugis quan sonava la sirena. Accepta parlar mentre mira el cel amb ulls cansats.',
+    character: {
+      name: 'Testimoni de Girona',
+      role: 'Veïna de Girona. Civil.',
+      avatar: '👩',
+      intro: '«Quan sentíem la sirena, el que teníem eren ganes d\'amagar-nos. Tu saps que, de vida, n\'hi queda poca.»',
+      questions: [
+        {
+          q: 'Com reaccionàveu quan sonava la sirena?',
+          a: 'Hi havia dues o tres fàbriques que tenien sirenes i aleshores quan tocaven les sirenes, vinga, venia aquell... i llavors la gent es tornava boja, corríem com desesperats cap al refugi. Tocaven molt sovint. Me\'n recorde que quan sonava la sirena la mare em cridava i ja tenies el famós tros de bruc per posar-te la llana i, vaja, misèries de la vida. Primerament als xiquets quan tocava la sirena ens feia molta gràcia córrer, era com una espècie de joc. Però a poc a poc vam anar entenent que no era cap joc.'
+        },
+        {
+          q: 'Com eren els refugis per dins?',
+          a: 'Quan venien les bombes i jo estava a la ràdio, em quedava a la ràdio. "Aquí Ràdio Girona: Gironins, aneu cap al refugi. Hi ha perill de bombardeig. Aneu tots cap al refugi amb calma i serenitat". Quan arribaves a la porta del refugi per baixar-hi, no hi podies baixar perquè t\'apretaven, t\'apretaven. I arribaves a baix i érem set o vuit o deu allà tots apilats. Totes les sales estaven plenes de gent dormint a terra. I no hi havia ventilació, no hi havia bany... Vaja, era el caos.'
+        },
+        {
+          q: 'Recordeu algun bombardeig especialment terrible?',
+          a: 'Els bombardejos que hi va haver a la tarda del diumenge dia 29 de gener. Doncs aquella tarda vaig passar molt de pànic. Aquell dia al migdia ja hi va haver un bombardeig. Jo estava pel carrer, venia de la Rambla, travessava el pont, i vaig veure els avions. Quan baixava les escales del pont, van començar a caure bombes. Llavors em vaig posar a córrer i em vaig llançar a dins d\'una trinxera, pràcticament llançar. Tot sola allà, sentint els avions a sobre i mirant com baixaven les bombes. Fa més por si sents les bombes i no exploten, eh? Quan exploten, clar, ja saps. Però quan passen així... Jesús!'
+        },
+        {
+          q: 'Quins danys han fet les bombes a la ciutat?',
+          a: 'Van caure dues bombes un dia: una aquí davant de les germanes dominiques. No devia ser de molta potència, però va fer un bon forat grossíssim, grossíssim. I tots els vidres a terra. Des de dins del refugi, donava una sensació que, bueno, que trastocava tot. A la tarda hi van tornar i vam entrar al refugi. Aquells passadissos estrets, amb aquells bancs de pedra, amb poca llum. I pensaves: i si la llum se\'n va? I si una bomba obtura les portes i ens quedem ací? Sortosament per nosaltres, a un radi de 100 o 200 metres de la nostra casa no va caure cap bomba. Altres zones, eren una completa ruïna.'
+        },
+        {
+          q: 'Com vau acabar vivint amb tanta por dia rere dia?',
+          a: 'Quan acabe la guerra, vull intentar oblidar-ho tot, no recordar res d\'aquesta època, però crec que serà impossible. El cos ho recorda tot. Quan escolte el soroll d\'avions o motors forts, el cor se m\'accelera en seguida. No crec que açò canvie per molts anys que passen. No és cosa que trie, eh? El cos ho aprèn tot sol. Espere que quan ho explique als meus néts, no siguen capaços d\'entendre-ho. I bé que m\'alegraré!'
+        }
+      ]
+    }
+  },
+  {
+    id: 'exili_russia',
+    name: 'Exili a l\'URSS',
+    city: 'Unió Soviètica, juny 1956',
+    icon: '🚢',
+    band: 'international',
+    bandLabel: 'L\'Exili',
+    scene: 'Durant la guerra, milers de xiquets republicans van ser evacuats a l\'URSS per protegir-los dels bombardejos. Una d\'elles, ja adulta i de tornada a Espanya, recorda aquells anys llargs i plens de contradiccions lluny de la seua terra.',
+    character: {
+      name: 'Katya Abad',
+      role: 'Xiqueta de la guerra, exiliada a Rússia. Filla de republicans almeriencs.',
+      avatar: '👧',
+      intro: '«Des de sempre, des que vaig tindre ús de raó, escoltaves en el moment dels brindis la mateixa frase: «L\'any que ve serà a Espanya».»',
+      questions: [
+        {
+          q: 'Com eren les reunions entre exiliats a l\'URSS?',
+          a: 'Sempre em va cridar l\'atenció observar com aquells ulls tristos dels amics dels meus pares de sobte rejovenien cada vegada que veien Sara Montiel lluir una de les seues mirades seductores. O quan cantaven cançons republicanes o ballaven pasdobles. Era com si cada u estiguera al seu lloc d\'origen. En aquells moments oblidaven que estaven a Moscú, on feia un fred de mil dimonis, que els seus carrers i les seues cases estaven a centenars de quilòmetres. Per uns minuts, tornaven a ser d\'allà.'
+        },
+        {
+          q: 'Tenien l\'esperança de tornar a Espanya?',
+          a: 'En les festes que s\'organitzaven entre els exiliats per rebre l\'any nou, des de sempre, des que vaig tindre ús de raó, escoltaves en el moment dels brindis la mateixa frase una vegada i una altra: "L\'any que ve serà a Espanya". Només vaig deixar d\'escoltar-la quan vaig eixir de la Unió Soviètica, i ells es van quedar, que seguirien repetint allò sense perdre mai l\'esperança. Era una frase que et trencava el cor si ho pensaves realment, perquè sabies que per a molts d\'ells aquell any mai no arribaria.'
+        },
+        {
+          q: 'Què va passar amb els qui van tornar a Espanya?',
+          a: 'Els meus pares eren d\'Almeria, i van tornar tan prompte com van poder. El mateix van fer molts xiquets de la guerra, però alguns no van aconseguir adaptar-se bé, i van tornar a Rússia. Espanya no tenia res a veure amb ells: la llengua, els costums, la forma de viure, tot era diferent del que havien après a l\'URSS. Però tampoc eren feliços al país d\'adopció. L\'exili et trenca per dins d\'una manera que no es veu des de fora. Et quedes suspés entre dos mons i no pertanys del tot a cap dels dos.'
+        },
+        {
+          q: 'Com vau aprendre a ser espanyols estant tan lluny?',
+          a: 'A l\'escola que tenien els exiliats a Moscú ens ensenyaven història d\'Espanya, la llengua, les cançons populars. Els mestres feien tot el possible per tal que no oblidàrem d\'on erem. Però era estrany, perquè l\'Espanya que ens descrivien era la República, una Espanya que ja no existia. L\'Espanya real, la de Franco, era un país que quasi ningú de nosaltres havia conegut en realitat perquè érem molt menuts quan vam eixir. Erem espanyols d\'un país imaginari. D\'un país que vivíem als llibres i en els records dels grans.'
+        },
+        {
+          q: 'Què significa per a tu l\'exili hui?',
+          a: 'Ara que ja soc gran i he viscut moltes coses, pense que l\'exili és la ferida que no es cura mai del tot. Els meus pares van morir amb l\'accent d\'Almeria intacte, pensant en el seu poble, en les seues oliveres. Jo vaig créixer entre dos idiomes, dues cultures, dues identitats. Mai he sabut del tot qui soc. Ara, quan veig refugiats a la televisió, quan veig famílies que fugen de la guerra amb una maleta i els xiquets de la mà, els entenc. No és cosa de llibres. Aquella va ser la meua família. I podria ser la de qualsevol.'
+        }
+      ]
+    }
+  },
+  {
+    id: 'camp_concentracio',
+    name: 'Port d\'Alacant',
+    city: 'Alacant, març 1939',
+    icon: '⚓',
+    band: 'international',
+    bandLabel: 'L\'exili',
+    scene: 'Dins de poc, la guerra acabarà amb la victòria franquista. Al port d\'Alacant, milers de republicans esperen desesperats un vaixell que els porte a l\'exili. Pocs aconseguiran fugir. Una jove de 18 anys t\'explica el que ha viscut.',
+    character: {
+      name: 'Carmen Arrojo',
+      role: 'Refugiada republicana, 18 anys.',
+      avatar: '👩',
+      intro: '«La situació portava mesos molt tensa i de seguida vam saber que havíem d\'organitzar-nos. Però al final no hi havia res a fer.»',
+      questions: [
+        {
+          q: 'Què va passar quan vas arribar al port d\'Alacant?',
+          a: 'Érem unes 1.700 persones, tots allà apilats al moll esperant un vaixell. Hi havia famílies senceres, soldats ferits, mestres, metges, obrers... tots mesclats, tots igual de desesperats. Els nacionals estaven a pocs quilòmetres. Sabíem el que ens esperava si ens agafaven. Els nacionals volien metrallar-nos, però els tancs italians ho van impedir. Llavors va arribar un vaixell franquista i vam haver de rendir-nos. No hi havia altra eixida. Vam acabar en un camp de concentració.'
+        },
+        {
+          q: 'Què va passar en el camp de concentració?',
+          a: 'Ens van tindre diversos dies sense menjar, a l\'intempèrie. A la nit treien companyeres per fusellar-les a la platja: sentíem els trets i ens quedàvem en silenci, comptant. Al matí, miràvem quines lliteres estaven buides. No obstant, el pitjor no era la gana ni el fred. El pitjor era no saber què havia passat amb qui estaven amb tu: el meu pare va ser condemnat a tres anys, i el meu company, a mort. Durant setmanes no vaig saber res de cap dels dos. Eixe no saber és el que et mata per dins.'
+        },
+        {
+          q: 'Com vau viure la tensió dels últims mesos de la guerra?',
+          a: 'La situació portava mesos molt tensa i de seguida vam saber que havíem d\'organitzar-nos: formàvem part de les "Juventudes Socialistas Unificadas", estàvem disposats a participar en la lluita antifeixista. Els bombardejos eren constants, i a mesura que avançaven els dies anava escassejant tot. Però el poble mai no es va rendir del tot. Hi havia una cosa que et mantenia en peu: la idea que potser guanyaríem, que potser les coses canviarien. Fins que un dia ja no podies seguir creient-ho. I aquell dia era el pitjor. Pitjor que les bombes, pitjor que la gana. El dia que perds l\'esperança.'
+        },
+        {
+          q: 'Algú us va ajudar durant aquells dies?',
+          a: 'Sí. Hi va haver gent, espanyols i estrangers, que es van arriscar per a ajudar-nos. Alguns ens van amagar, altres ens van donar menjar d\'amagat, altres van intercedir davant dels franquistes. La humanitat no desapareix del tot ni en les pitjors situacions. Però eren pocs. La majoria tenia por de les represàlies i mirava cap a un altre costat. No els culpe. Tots intentem sobreviure com podem. Però els que sí van ajudar... aquells no els oblidaré mai.'
+        },
+        {
+          q: 'Què voldries que la gent recordara d\'aquells fets?',
+          a: 'Que allò va passar de veritat. Que no és un conte ni una exageració. Que les persones que van morir, que van ser empresonades, que van haver d\'exiliar-se, eren persones reals com vosaltres: tenien família, tenien somnis, tenien plans per al futur. I un dia tot això els va ser arrabassat per la força. La democràcia no és un regal permanent. S\'ha de cuidar cada dia. I quan es perd, la gent paga un preu terrible. Que no se us oblide mai.'
+        }
+      ]
+    }
+  },
+  {
+    id: 'postguerra',
+    name: 'El racionament',
+    city: 'Menorca, febrer de 1938',
+    icon: '🍞',
+    band: 'nationalist',
+    bandLabel: 'Zona nacional',
+    scene: 'El sofriment continua. A Menorca, com a tota Espanya, el racionament obliga a la gent a sobreviure amb molt poc. Un home ja gran recorda i encara viu els anys de fam i por, i com la solidaritat del veïnat va ser l\'única cosa que els va mantindre en peu.',
+    character: {
+      name: 'Antonio Garriga Danús',
+      role: 'Pagès, 13 anys quan va acabar la guerra. Mahón, Menorca.',
+      avatar: '👴',
+      intro: '«Clar que vaig passar gana. Un pa de 100 grams per persona i per dia. Un bocinet així cada dia donaven.»',
+      questions: [
+        {
+          q: 'Què recordes dels primers bombardejos a Menorca?',
+          a: 'Me\'n recorde que estava pujat dalt d\'una figuera collint figues, allí estava fent... i va venir un avió, el primer avió que va venir a bombardejar i va anar a bombardejar la base naval. I allí va ser la primera víctima, un tal Orsilà, que estava pescant allí. I d\'aquell dia jo vaig anar a veure, no sabia què havia passat, hi havia fum. Aleshores, va ser quan van vindre els primers bombarders. Vaig baixar de la figuera i vaig córrer a casa. La meua mare estava al portal plorant.'
+        },
+        {
+          q: 'Què passava amb la gent que els franquistes consideraven enemics?',
+          a: 'A Calafiguera van anar a traure tots els que van poder. No els van treure tots, perquè el primer dia els van traure, però l\'altre dia els van treure vius i els van dur a matar al cementiri. Més de 50 persones, jo crec que sí. Hi havia molts sacerdots de Mahón i de Ciutadella i de tota l\'illa, i els militars, tots els que tenien estrella, doncs els van matar tots. I després, alguna rancúnia d\'un, d\'un altre... A un el van matar perquè era alcalde i li havia posat cinc pessetes de multa a un per una cosa que havia fet amb el carro. La multa va ser la mort.'
+        },
+        {
+          q: 'Com va sobreviure el teu avi als anys de la repressió?',
+          a: 'El meu avi, Bartolomé Andreu Vidal, li deien Mevis, havia ajudat molta gent durant la guerra, i això el va salvar. Un dia li van donar un sobre tancat, que amb aquell sobre s\'havia de presentar a la comandància. I ell no va anar. Va anar a casa, a la seua dona, i va dir: "m\'han donat un sobre, no el puc obrir, què faig?" I la viuda a qui ell havia ajudat va dir: "per Déu, jo vindré amb tu". I la viuda va donar la cara per ell a la comandància. Van obrir el sobre i posava: "és un roig molt perillós". I la viuda va dir que era un bon home, que les havia salvat. I el van deixar anar.'
+        },
+        {
+          q: 'Com és la vida amb el racionament? Vas passar gana?',
+          a: 'Clar que vaig passar i passe gana. Donen ració. Racionament. Un pa de 100 grams per persona i per dia. Un bocinet així cada dia donen. Després donen un quart d\'oli per setmana. Sucre, mig quilo per al mes. Després una pastilla de sabó per rentar, una pastilla per al mes. Cigrons, mig quilo, un poc d\'arròs. Tot venia amb una targeta i amb la targeta vas allà i et marquen. I si no pots pagar, doncs et quedes sense. Molta gent s\'ha quedat sense.'
+        },
+        {
+          q: 'Què creus que la gent ha d\'entendre d\'aquesta època?',
+          a: 'Abans de la guerra, la gent pels carrers trobava trossos de pa i els deixava, perquè hi havia pa. Durant la guerra, si trobes un tros de pa pel carrer, l\'agafes i te\'l menges. La gent de la meua generació, el pa no el tira. No pot. No és que no vulga. No pot. El cos no ho permet.'
+        }
+      ]
+    }
+  },
+  {
+    id: 'zona_nacional',
+    name: 'Zona Nacional',
+    city: 'Cantàbria, gener de 1937',
+    icon: '🦅',
+    band: 'nationalist',
+    bandLabel: 'Zona Nacional',
+    scene: 'Cantàbria ha quedat en zona republicana, però hi ha molts habitants de dretes que han estat empresonats. Un jove que ha viscut la guerra des del bàndol nacional accepta parlar amb tu. Porta una insígnia de la Falange a la solapa. La seua veu és ferma però els seus ulls mostren l\'esgotament de la guerra.',
+    character: {
+      name: 'Valeriano Ruiz',
+      role: 'Jove falangista, 20 anys. Secretari de les "Juventudes Católicas de Meruelo".',
+      avatar: '👨‍💼',
+      intro: '«Jo als 18 anys era secretari de les "Juventudes Católicas de Meruelo" i fundador de "Falange Española" al poble.»',
+      questions: [
+        {
+          q: 'Per què dones suport al bàndol revoltat?',
+          a: 'Jo tenia 18 anys i era secretari de les "Juventudes Católicas de Meruelo" i fundador de "Falange Española" al poble. Creia que la República estava portant Espanya al caos, a la revolució. Les esglésies cremades, els sacerdots assassinats... Aquell no era el país que jo volia per als meus fills. Quan va arribar l\'alçament vaig creure que era la salvació.'
+        },
+        {
+          q: 'Què et va passar quan els republicans et van detindre?',
+          a: 'Després de l\'alçament militar, Cantàbria va quedar dins de la zona republicana. A totes les persones de dreta que havíem tingut algún detall en contra de l\'esquerra ens van empresonar. Em van dir: "Vine, xiquet, anem a fer un pipí". Em van traure les manilles i ells es van apartar també per a pixar. Jo no feia res més que resar. Poc després em van tornar a pujar al cotxe. Mai no vaig saber si allò va ser un simulacre de "passeig" per a intimidar-me, però aquella nit vaig comprendre el que sentia la gent a qui portaven a fusellar.'
+        },
+        {
+          q: 'Com és la vida al front una vegada et vas allistar amb els nacionals?',
+          a: 'Una vegada lliure, em vaig allistar al bàndol nacional. Va ser el meu primer contacte amb l\'enemic, el Nadal de 1937. Va ser molt dur, suportàvem 20 graus sota zero. Demanàvem una ferida, una bala de la sort, perquè el fred era insoportable. Ens tiràvem granades d\'una trinxera a una altra, la separació era molt escassa... Hi va haver moltes baixes. El meu capità va ordenar retirar la unitat i vaig anar reptant pel sòl fins on estava l\'avantguarda.'
+        },
+        {
+          q: 'Has viscut algun moment en què sentires que et podies morir?',
+          a: 'Sí. Sota un fort artiller, un projectil petit es va ficar entre les meues cames. Miraclosament, no va arribar a explotar. Vaig quedar-me allí quiet, sense respirar, esperant. I no va explotar. Me\'n vaig anar gatejant fins a la posició. Aquella nit no vaig poder dormir. Pensava en la meua mare, en el meu poble. En tot el que no havia fet encara. La guerra et fa adonar de moltes coses. Et fa vore que ets molt fràgil, que la vida és molt curta i que les ideologies no valen res si al final del dia el que compta és tornar a casa.'
+        },
+        {
+          q: 'Què penses de la Guerra Civil?',
+          a: 'La guerra és terrible per als que estàvem en bàndols separats. Hi ha una falta total de comunicació. Jo ni tan sols sé si la meua mare està viva. Es fa etern i tots estem patint. Ara, amb el temps, veig que la gent del bàndol republicà no són monstres, com em van ensenyar, ni nosaltres som tots herois. Hi ha, i hi haurà, crims dels dos bàndols. Hi ha gent bona i gent dolenta als dos costats. La guerra és una bogeria que destrueix tot allò que toca, i no importa quina bandera portes.'
+        }
+      ]
+    }
+  },
+  {
+    id: 'brigades',
+    name: 'Brigades Internacionals',
+    city: 'Front d\'Aragó, novembre de 1937',
+    icon: '🌍',
+    band: 'republican',
+    bandLabel: 'Zona Republicana',
+    scene: 'En una taverna prop del front, un jove voluntari estranger descansa entre dues batalles. Ha vingut des de molt lluny per a lluitar per la República espanyola. Parla un espanyol imperfecte però expressiu. Tens l\'oportunitat de fer-li unes preguntes.',
+    character: {
+      name: 'Thomas Müller',
+      role: 'Voluntari alemany, 26 anys. Mecànic de Berlín, exiliat de l\'Alemanya nazi.',
+      avatar: '🧑',
+      intro: '«He vingut a Espanya perquè si el feixisme guanya ací, guanyarà a tot arreu. Allò que passa ací és la guerra de tots.»',
+      questions: [
+        {
+          q: 'Per què un alemany ve a lluitar a Espanya?',
+          a: 'Jo vaig haver d\'eixir d\'Alemanya el 1933, quan Hitler va pujar al poder. Era militant del Partit Comunista i la meua vida estava en perill. Vaig anar primer a França, després ací. Quan va començar la guerra a Espanya, vaig veure clar que havia de lluitar. No podia quedar-me de braços creuats veient com el feixisme s\'expandia per Europa. Si Franco guanya ací, serà una victòria per a Hitler i per a Mussolini, i llavors, qui serà el proper? França? Anglaterra? Hem d\'aturar-los ara, ací.'
+        },
+        {
+          q: 'Què pensaves d\'Espanya quan vas arribar?',
+          a: 'Pensava que vindria a lluitar una batalla ràpida i que guanyaríem prompte. No sabia res d\'Espanya en realitat: no parlava l\'idioma, no coneixia la cultura, no entenia la política espanyola amb totes les seues faccions. Anarquistes, comunistes, socialistes, republicans... tots en el mateix bàndol, però sense posar-se d\'acord en res. Vaig aprendre molt ràpidament que la guerra és molt més complicada que els llibres, i que les persones, quan estan en guerra, fan coses que mai hauries imaginat, tant bones com terribles.'
+        },
+        {
+          q: 'Com és lluitar amb gent de tants països diferents?',
+          a: 'A les Brigades hi ha alemanys, francesos, britànics, italians, americans, polonesos... Parlem idiomes diferents, tenim costums diferents, mengem coses diferents... Però tenim una cosa en comú: tots hem eixit del nostre país per una raó política, tots hem perdut alguna cosa per les nostres idees. Eixa experiència compartida crea un lligam molt fort. Quan estàs en una trinxera amb algú que no entén el que dius però que ha arriscat la seua vida per les mateixes raons que tu, no necessites paraules.'
+        },
+        {
+          q: 'Heu rebut l\'ajuda que esperàveu de les democràcies europees?',
+          a: 'No. I això és el que més ràbia em fa. Anglaterra i França van declarar la no intervenció mentre Hitler i Mussolini enviaven avions i tancs a Franco sense cap problema. Les democràcies miraven cap a un altre costat. Nosaltres, els voluntaris, veníem pel nostre compte, sense cap govern al darrere. La República lluitava gairebé sola contra l\'exèrcit professional de Franco, reforçat per l\'exèrcit alemany i l\'italià. La no intervenció és una mentida. Va ser una elecció. Van triar deixar-nos morir.'
+        },
+        {
+          q: 'Què faràs quan acabe la guerra, guanye qui guanye?',
+          a: 'Si guanyem, m\'agradaria quedar-me a Espanya una temporada, aprendre l\'idioma, conéixer el país.... Però si perdem... no puc tornar a Alemanya, Hitler em mataria. No puc tornar a França sense papers. Potser Mèxic, potser l\'URSS, potser no sé on. Molts dels meus companys estan en la mateixa situació: no tenim on anar si la República cau: per això hem de guanyar. No és un eslògan. És la nostra única opció real: guanyar o no tindre lloc al món.'
+        }
+      ]
+    }
+  },
+  {
+    id: 'exili_mexic',
+    name: 'La retirada',
+    city: 'Mèxic, març de 1952',
+    icon: '🏔️',
+    band: 'international',
+    bandLabel: 'L\'exili',
+    scene: 'Al febrer de 1939 Barcelona va caure. Centenars de milers d\'espanyols van creuar els Pirineus a peu amb el que podien portar sota un fred glacial. La "retirada", li diuen. Dècades després, una dona nascuda a Mèxic de pares exiliats t\'explica la història que sa mare li va contar sempre.',
+    character: {
+      name: 'María Luisa Capella',
+      role: 'Nascuda a Mèxic, filla d\'exiliats republicans espanyols.',
+      avatar: '👩‍🦱',
+      intro: '«La meua mare em va contar aquella nit tota la vida. El tren parat al costat d\'un precipici i ella sense saber-ho.»',
+      questions: [
+        {
+          q: 'Com va escapar la teua família d\'Espanya?',
+          a: 'La meua mare era una dona molt tímida, així que els seus pares van decidir acompanyar-la perquè eixira d\'una vegada d\'Espanya, de l\'infern de la guerra. Anava pendent dels seus dos fills menuts quan el tren es va aturar. Els pares de la meua mare van pensar que l\'aventura havia acabat i li van suggerir que s\'armara de valor abans que arribaren els franquistes: que deixara el tren i que seguira sola amb els seus fills.'
+        },
+        {
+          q: 'Què va fer la teua mare quan el tren es va aturar?',
+          a: 'Va anar cap a la porta, la va obrir, però no va ser capaç de donar el salt: nevava, el fred era insoportable, no es veia res en la foscor de la nit. Va decidir quedar-se. L\'endemà, van partir cap a Prats de Molló, a l\'altre costat de la frontera. Van arribar, ho havien aconseguit! Podien començar de nou. Si la meua mare haguera saltat per aquella porta la nit anterior, tot hauria acabat: el tren s\'havia aturat al costat d\'un precipici. Una decisió, un moment de por, i tot canvia.'
+        },
+        {
+          q: 'Com va ser la vida als camps de refugiats a França?',
+          a: 'França va acollir els refugiats, però en condicions molt dures. Als camps d\'Argelers, de Sant Cebrià, de Barcarès... la gent dormia a la sorra, sense barraques, sense menjar suficient, sense medicines. Milers van morir als camps. La meua família va tindre la sort de poder viatjar fins a Mèxic, que va obrir les portes als republicans. El president Cárdenas va dir que Mèxic rebia els republicans espanyols com a germans. I allà vaig nàixer, en una Espanya en miniatura al costat del Carib.'
+        },
+        {
+          q: 'Com es vivia sent espanyol a l\'exili mexicà?',
+          a: 'A Mèxic hi havia tota una comunitat d\'exiliats: tenien les seues escoles, els seus teatres, els seus periòdics. Vivien amb un peu a Mèxic i l\'altre a una Espanya imaginada. Cada any per les festes parlaven del retorn, de quan Franco caiguera, de tornar. Molts van morir esperant aquell moment. El que em resulta més trist és que molts dels fills, com jo, ja no érem del tot espanyols: havíem crescut a Mèxic, teníem amics mexicans, parlàvem amb accent mexicà. Però tampoc érem mexicans del tot. Erem fills de l\'exili.'
+        },
+        {
+          q: 'Què suposa per a tu conéixer la història de la teua família?',
+          a: 'Per a mi, conéixer la història dels meus pares és entendre d\'on vinc. Els meus pares van perdre la guerra, van perdre el seu país, van perdre la seua casa, però van guanyar la vida. Gràcies a ells existisc jo. Ara, quan veig la història d\'Espanya als llibres, no és abstracta. Té noms, té cares, té olors. Té la veu de la meua mare contant-me aquella nit del tren i el precipici. La història no és sols de les grans batalles. És de les persones que van prendre decisions en moments impossibles. I les seues decisions ens van donar la vida a nosaltres.'
+        }
+      ]
+    }
+  }
+];
+
+// ════════════════════════════════════════
+
+// ════════════════════════════════════════
+// QUIZ DATA  (3 preguntes per lloc)
+// ════════════════════════════════════════
+const QUIZZES = {
+  trinxeres: [
+    {
+      q: 'A quina brigada va ser destinat Dionisio quan va anar al front?',
+      opts: ['A la 200a Brigada', 'A la 5a Brigada Mixta', 'A la 11a Brigada Internacional', 'A la Columna Durruti'],
+      correct: 0,
+      fb: 'Dionisio explica: "Vaig entrar a la 200a brigada, que estava a Las Rozas."'
+    },
+    {
+      q: 'Quina era la professió de Dionisio abans d\'allistar-se a la guerra?',
+      opts: ['Miner', 'Llaurador', 'Mestre d\'escola', 'Ferroviari'],
+      correct: 1,
+      fb: 'Dionisio era de família llauradora de Masegoso de Tajuña, Guadalajara. L\'ambient rural i obrer explica la seua visió política.'
+    },
+    {
+      q: 'Quan li pregunten de quin partit és, Dionisio respon que és de…',
+      opts: ['"El Partit Socialista Obrer Espanyol"', '"Les Joventuts Llibertàries"', '"No tinc partit, el que mane bé"', '"Santa Maria Totelmón, m\'és igual qui mane"'],
+      correct: 3,
+      fb: '"A mi em dóna igual aquells, que aquells, que els altres. Tots em donen igual. El que mane bé." Una resposta que reflecteix el desencant polític de molts civils mobilitzats.'
+    }
+  ],
+  guernica: [
+    {
+      q: 'Quin dia de la setmana era quan van bombardejar Guernica?',
+      opts: ['Diumenge — dia de missa, les esglésies estaven plenes', 'Dijous — dia de fira ramadera', 'Dilluns — dia de mercat, havia gent de tots els pobles', 'Dissabte — dia de descans dels obrers de la fàbrica'],
+      correct: 2,
+      fb: 'Era dilluns de mercat. Guernica estava plena de visitants dels pobles veïns, cosa que va augmentar enormement el nombre de víctimes civils.'
+    },
+    {
+      q: 'Quan Miren va eixir de sota el llit, què va trobar al carrer?',
+      opts: ['Soldats nacionals que ocupaven la ciutat', 'La Creu Roja atenent els ferits', 'El carrer ja no existia — les bombes l\'havien destruït', 'Els veïns organitzant la resistència'],
+      correct: 2,
+      fb: 'Miren recorda: "Quan vam eixir, el carrer ja no existia." La destrucció va ser total en gran part de la ciutat.'
+    },
+    {
+      q: 'Què representa Guernica per al poble basc, segons Miren?',
+      opts: ['La capital econòmica i industrial de la regió', 'Un baluard militar estratègic al nord', 'El símbol del poble basc: el seu arbre i la seua història', 'La seu del govern basc en l\'exili'],
+      correct: 2,
+      fb: '"Guernica és el símbol del poble basc, el nostre arbre, la nostra història. La van destruir aposta." Per açò, Miren rebutja l\'excusa de la fàbrica d\'armes.'
+    }
+  ],
+  zona_nacional: [
+    {
+      q: 'De quina comunitat autònoma era Valeriano?',
+      opts: ['Castella i Lleó', 'Navarra', 'Cantàbria', 'Aragó'],
+      correct: 2,
+      fb: 'Valeriano era de Meruelo, a Cantàbria, una zona que inicialment va quedar en territori republicà malgrat les seues simpaties falangistes.'
+    },
+    {
+      q: 'Per què van empresonar a Valeriano els republicans si la guerra acabava de començar?',
+      opts: ['Per deserció de l\'exèrcit republicà', 'Per ser secretari de les Joventuts Catòliques i fundador de Falange al seu poble', 'Per haver atacat una milícia socialista', 'Per espionatge a favor de Franco'],
+      correct: 1,
+      fb: '"A totes les persones de dreta que havíem tingut algun detall en contra de l\'esquerra ens van empresonar." La repressió a la rereguarda republicana va afectar molts civils.'
+    },
+    {
+      q: 'Què va passar miraculosament quan Valeriano reptava pel terra sota el foc artiller?',
+      opts: ['Un company el va arrossegar cap a la trinxera', 'Va trobar un refugi soterrani just a temps', 'Un projectil es va colar entre les seues cames, però no va explotar', 'El foc artiller va parar de sobte'],
+      correct: 2,
+      fb: '"Un projectil menut es va colar entre les meues cames. Miraculosament, no va arribar a explotar." Valeriano atribueix la supervivència a la seua fe.'
+    }
+  ],
+  girona: [
+    {
+      q: 'Quin missatge emetia Ràdio Girona durant els bombardejos?',
+      opts: ['"Gironins, aneu cap al refugi amb calma i serenitat"', '"Alerta aèria: busqueu la vostra família"', '"Tanqueu portes i finestres i baixeu al soterrani"', '"Evacuació immediata cap als afores de la ciutat"'],
+      correct: 0,
+      fb: 'La testimoni recorda exactament la fórmula radiofònica: "Gironins, aneu cap al refugi. Hi ha perill de bombardeig. Aneu tots cap al refugi amb calma i serenitat."'
+    },
+    {
+      q: 'Què passava quan la testimoni intentava entrar al refugi durant un bombardeig?',
+      opts: ['Havia de mostrar un document d\'identitat', 'No hi podia baixar perquè la gent l\'apretava i era impossible passar', 'Hi havia un milicià que controlava l\'accés per ordre', 'El refugi sempre estava tancat fins que sonava la tercera sirena'],
+      correct: 1,
+      fb: '"No hi podies baixar perquè t\'apretaven, t\'apretaven." L\'aglomeració era tal que baixar al refugi es convertia en un problema addicional.'
+    },
+    {
+      q: 'Què és el que més por li donava a la testimoni?',
+      opts: ['Veure els avions volar a baixa altura', 'Estar a soles a la trinxera', 'Creuar el pont mentre caien les bombes', 'Veure les bombes caure i no escoltar que explotaven'],
+      correct: 3,
+      fb: 'És el detall més angoixós del relat: la por a allò imprevisible, quan les bombes s\'escolten, però no exploten.'
+    }
+  ],
+  exili_russia: [
+    {
+      q: 'D\'on eren els pares de Katya?',
+      opts: ['D\'Almeria', 'De Barcelona', 'De Múrcia', 'De Bilbao'],
+      correct: 0,
+      fb: 'Katya explica: "Els meus pares eren d\'Almeria, i van tornar tan prompte com van poder." Poder tornar o no depenia de molts factors: situació política, recursos econòmics, vincles familiars, etc.'
+    },
+    {
+      q: 'Quina frase es repetia invariablement en els brindis d\'Any Nou a l\'exili?',
+      opts: ['"Visca la República espanyola lliure"', '"Que Déu protegisca els nostres fills a Espanya"', '"Tornem junts o no tornem mai"', '"L\'any que ve serà a Espanya"'],
+      correct: 3,
+      fb: 'Era el ritual de tots els anys: "L\'any que ve serà a Espanya." Katya va deixar d\'escoltar-la quan va eixir de la URSS. Els que es van quedar la van seguir repetint sense perdre l\'esperança.'
+    },
+    {
+      q: 'Quin destí tenien els "xiquets de la guerra" que no podien adaptar-se a Espanya quan tornaven?',
+      opts: ['Anaven a camps de refugiats francesos', 'Emigraven a Mèxic o Argentina', 'Tornaven a la Unió Soviètica', 'Es quedaven en zona fronterera entre França i Espanya'],
+      correct: 2,
+      fb: '"Alguns no van aconseguir adaptar-se bé, i van tornar a l\'URSS. Espanya no tenia res a veure amb ells, però tampoc eren feliços al seu país d\'adopció." Un drama de doble desarrelament.'
+    }
+  ],
+  camp_concentracio: [
+    {
+      q: 'Qui va impedir que els nacionals metrallaren la multitud al port d\'Alacant?',
+      opts: ['Les tropes franceses enviades per ajudar', 'Un acord de la Creu Roja Internacional', 'Els tancs italians que hi havia al port', 'Un oficial republicà que va negociar la rendició'],
+      correct: 2,
+      fb: '"Els nacionals volien metrallarnos, però els tancs italians ho van impedir." Una paradoxa de la guerra: les forces de Mussolini, aliades de Franco, van evitar una matança en aquest cas.'
+    },
+    {
+      q: 'Com s\'assabentaven les preses del camp de concentració del que els passava a les seues companyes de nit?',
+      opts: ['Per cartes clandestines que circulaven al camp', 'Perquè sentien els trets des del refugi i entenien el que significaven', 'Per les guardes, que de vegades els ho contaven', 'Per la ràdio que posaven els militars per intimidar-les'],
+      correct: 1,
+      fb: 'Carmen recorda: "A la nit treien companyeres per fusellar-les a la platja." Les preses sentien els trets i sabien. "Aprens a no preguntar perquè la resposta sempre és el pitjor."'
+    },
+    {
+      q: 'Què destaca Carmen sobre l\'actitud de la majoria de la gent durant eixa situació?',
+      opts: ['Que ajudaven activament als perseguits', 'Que denunciaven als que s\'amagaven', 'Que col·laboraven amb els estrangers', 'Que actuaven amb indiferència per por a repressàlies'],
+      correct: 3,
+      fb: 'La por portava a la majoria a no actuar, encara que uns pocs sí van mostrar un gran valor ajudant.'
+    }
+  ],
+  postguerra: [
+    {
+      q: 'Quin producte bàsic rebien en menor quantitat: un quart per setmana?',
+      opts: ['Oli', 'Pa', 'Sucre', 'Sabó'],
+      correct: 0,
+      fb: 'Antonio recorda el racionament amb detall: "Un quart d\'oli per setmana." El pa eren 100 grams diaris, el sucre mig quilo al mes i una pastilla de sabó per rentar.'
+    },
+    {
+      q: 'Què posava el sobre tancat que li van donar al sogre d\'Antonio?',
+      opts: ['"És un home de confiança que cal protegir"', '"És un republicà moderat que pot ser indultat"', '"És un roig molt perillós"', '"No té antecedents polítics rellevants"'],
+      correct: 2,
+      fb: 'El sobre posava: "és un roig molt perillós." I ell en política no sabia res, ni en religió. Era simplement una rancúnia d\'un company que li tenia enveja. Així funcionava la repressió franquista.'
+    },
+    {
+      q: 'Per què la seua generació no llança el pa?',
+      opts: ['Per una tradició religiosa catòlica molt arrelada', 'Perquè la situació va ser tan dura que el pa es va convertir en cosa sagrada que no es malgasta', 'Per una llei franquista que mai no es va derogar formalment', 'Perquè el pa era el producte més car del racionament'],
+      correct: 1,
+      fb: 'Antonio ho explica: durant la guerra, si trobaves un tros de pa pels carrers el recollies i te\'l menjaves. Aquella generació no pot veure\'l llençar.'
+    }
+  ],
+  brigades: [
+    {
+      q: 'Per què Thomas decideix vindre a lluitar a Espanya?',
+      opts: ['Perquè volia conéixer la cultura espanyola', 'Perquè fugia únicament per problemes econòmics', 'Perquè volia frenar l\'expansió del feixisme en Europa', 'Perquè va ser enviat pel seu govern'],
+      correct: 2,
+      fb: 'La seua motivació principal per lluitar en Espanya era una forma de detindre l\'avanç del feixisme en tota Europa.'
+    },
+    {
+      q: 'Què critica Thomas sobre la política de no-intervenció?',
+      opts: ['Que va ajudar massa a la República', 'Que va provocar que la República lluitara a soles mentre altres recolzaven a Franco', 'Que va ser una decisió inevitable', 'Que va acabar perjudicant a Franco'],
+      correct: 1,
+      fb: 'Ho té clar, no li sembla gens just que la política de no-intervenció afecte a soles a un dels bàndols: la República va lluitar a soles mentre altres (Alemanya i Itàlia) recolzaven a Franco.'
+    },
+    {
+      q: 'Què uneix als membres de les Brigades Internacionals segons Thomas?',
+      opts: ['Que parlaven el mateix idioma', 'Que provenien del mateix país', 'Que van rebre entrenament militar conjunt', 'Que comparteixen una mateixa motivació política i han fet sacrificis per aquesta'],
+      correct: 3,
+      fb: 'Més enllà de les seues diferències, el que els uneix és el seu compromís polític i les experiències que van viure gràcies a aquest fet.'
+    }
+  ],
+  exili_mexic: [
+    {
+      q: 'Com eren les condicions en els camps de refugiats en França?',
+      opts: ['Còmodes i ben organitzades', 'Molt dures, amb manca d\'aliments, refugi i medicines', 'Similars a les d\'una ciutat', 'Temporals, però ben abastits'],
+      correct: 1,
+      fb: 'La situació era molt dura, els refugiats vivien en condicions extremadament precàries.'
+    },
+    {
+      q: 'En la història del tren que s\'atura de nit, què hauria trobat si la mare haguera saltat?',
+      opts: ['Neu profunda i temperatura sota zero que l\'haurien matat de fred', 'Un precipici — el tren havia parat just al costat sense que ningú s\'assabentara', 'Soldats franquistes que patrullaven la zona fronterera', 'Un riu desbordant que tallava el camí als fugitius'],
+      correct: 1,
+      fb: 'Un dels episodis més dramàtics del testimoni: la mare quasi salta del tren en la foscor. "Si la meua mare haguera saltat per aquella porta la nit anterior, tot hauria acabat: el tren s\'havia detingut al costat d\'un precipici."'
+    },
+    {
+      q: 'Com es defineix María Luisa en relació a la seua identitat?',
+      opts: ['Completament espanyola', 'Completament mexicana', 'Com a part d\'una generació entre dos països', 'Sense cap identitat cultural'],
+      correct: 2,
+      fb: 'La identitat dels fills de l\'exili queda marcat per pertanyer a dos mons sense ser del tot de cap.'
+    }
+  ]
+};
+
+
+
+
+let state = {
+  reporterName: '',
+  visited: {},         // locId → true
+  askedQuestions: {},  // locId+qi → true
+  savedTestimonies: [], // { loc, char, q, a }
+  quizPassed: {},       // locId → true
+  currentLoc: null
+};
+
+// ════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+function startGame() {
+  document.getElementById('name-modal-overlay').classList.add('active');
+  document.getElementById('name-error').style.opacity = '0';
+  document.getElementById('group-name-input').value = '';
+  // Focus the input slightly delayed after CSS transition renders
+  setTimeout(() => document.getElementById('group-name-input').focus(), 50);
+}
+
+function closeNameModal() {
+  document.getElementById('name-modal-overlay').classList.remove('active');
+}
+
+function submitName() {
+  const input = document.getElementById('group-name-input');
+  const errorMsg = document.getElementById('name-error');
+  const name = input.value.trim();
+  
+  if (!name) {
+    errorMsg.style.opacity = '1';
+    input.focus();
+    return;
+  }
+  
+  closeNameModal();
+  state.reporterName = name;
+  document.getElementById('reporter-name').textContent = state.reporterName;
+  document.getElementById('intro-actions').style.display = 'none';
+  document.getElementById('screen-game').style.display = 'block';
+  setTimeout(() => {
+    document.getElementById('screen-game').scrollIntoView({ behavior: 'smooth' });
+  }, 50);
+}
+
+function buildMap() {
+  const grid = document.getElementById('location-grid');
+  grid.innerHTML = '';
+  LOCATIONS.forEach(loc => {
+    const visited = state.visited[loc.id];
+    const card = document.createElement('div');
+    const totalQ = loc.character.questions.length;
+    let askedCount = 0;
+    for (let qi = 0; qi < totalQ; qi++) {
+      if (state.askedQuestions[loc.id + '_' + qi]) askedCount++;
+    }
+    const completed = askedCount === totalQ && totalQ > 0;
+    card.className = 'location-card' + (visited ? ' visited' : '') + (completed ? ' completed' : '');
+    card.innerHTML = `
+      <span class="loc-icon">${loc.icon}</span>
+      <span class="loc-name">${loc.name}</span>
+      <span class="loc-city">${loc.city}</span>
+      <span class="loc-band ${loc.band}">${loc.bandLabel}</span>
+    `;
+    card.onclick = () => openLocation(loc.id);
+    grid.appendChild(card);
+  });
+  updateProgress();
+}
+
+function countCompleted() {
+  return LOCATIONS.filter(loc => {
+    const total = loc.character.questions.length;
+    let asked = 0;
+    for (let qi = 0; qi < total; qi++) {
+      if (state.askedQuestions[loc.id + '_' + qi]) asked++;
+    }
+    return asked === total;
+  }).length;
+}
+
+function updateProgress() {
+  const visited = Object.keys(state.visited).length;
+  const completed = countCompleted();
+  const total = LOCATIONS.length;
+  document.getElementById('visited-count').textContent = completed;
+  document.getElementById('progress-fill').style.width = (completed / total * 100) + '%';
+  const msg = document.getElementById('all-visited-msg');
+  msg.style.display = (completed === total) ? 'block' : 'none';
+}
+
+function openLocation(locId) {
+  const loc = LOCATIONS.find(l => l.id === locId);
+  state.currentLoc = locId;
+  state.visited[locId] = true;
+
+  document.getElementById('dlg-location-title').textContent = loc.name + ' — ' + loc.city;
+  document.getElementById('dialogue-header-loc').textContent = loc.city;
+  document.getElementById('dlg-scene-desc').textContent = loc.scene;
+
+  // Build character panel
+  const container = document.getElementById('character-container');
+  const char = loc.character;
+
+  let questionsHtml = char.questions.map((qObj, qi) => {
+    const key = locId + '_' + qi;
+    const asked = state.askedQuestions[key];
+    return `
+      <button class="question-btn${asked ? ' asked' : ''}" onclick="askQuestion('${locId}', ${qi})" id="qbtn-${locId}-${qi}">
+        — ${qObj.q}
+      </button>
+      <div class="answer-box${asked ? ' visible' : ''}" id="ans-${locId}-${qi}">
+        ${qObj.a}
+        <button class="save-testimony-btn${asked ? ' visible' : ''}" id="save-${locId}-${qi}" onclick="saveTestimony('${locId}', ${qi})">
+          + Guardar al bloc de notes
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="character-panel">
+      <div class="character-avatar">${char.avatar}</div>
+      <div class="character-info">
+        <div class="character-name">${char.name}</div>
+        <div class="character-role">${char.role}</div>
+        <div class="speech-bubble">${char.intro}</div>
+      </div>
+    </div>
+    <div class="questions-area">
+      <div class="questions-label">Preguntes del Corresponsal</div>
+      ${questionsHtml}
+      <div id="quiz-anchor-${locId}"></div>
+    </div>
+  `;
+
+  // If all already asked (revisit), show quiz or pass banner
+  if (char.questions.every((_, i) => state.askedQuestions[locId + '_' + i])) {
+    if (state.quizPassed[locId]) {
+      showPassBanner(locId);
+    } else {
+      showQuiz(locId);
+    }
+  }
+
+  // Check already-saved
+  char.questions.forEach((_, qi) => {
+    const key = locId + '_' + qi;
+    const alreadySaved = state.savedTestimonies.some(t => t.key === key);
+    const saveBtn = document.getElementById(`save-${locId}-${qi}`);
+    if (saveBtn && alreadySaved) {
+      saveBtn.textContent = '✓ Guardat';
+      saveBtn.style.background = '#4a7a4a';
+      saveBtn.disabled = true;
+    }
+  });
+
+  // Lock back button — unlocked only after quiz passed
+  const backBtn = document.getElementById('back-btn');
+  if (backBtn) {
+    if (state.quizPassed[locId]) {
+      backBtn.classList.remove('locked');
+    } else {
+      backBtn.classList.add('locked');
+    }
+  }
+  showScreen('dialogue');
+  buildMap(); // update visited marks
+}
+
+function askQuestion(locId, qi) {
+  const key = locId + '_' + qi;
+  state.askedQuestions[key] = true;
+
+  const btn = document.getElementById(`qbtn-${locId}-${qi}`);
+  const ans = document.getElementById(`ans-${locId}-${qi}`);
+  const saveBtn = document.getElementById(`save-${locId}-${qi}`);
+
+  if (btn) btn.classList.add('asked');
+  if (ans) ans.classList.add('visible');
+  if (saveBtn) saveBtn.classList.add('visible');
+
+  // Check if all questions for this location are done
+  const loc = LOCATIONS.find(l => l.id === locId);
+  const allDone = loc.character.questions.every((_, i) => state.askedQuestions[locId + '_' + i]);
+  if (allDone) {
+    showQuiz(locId);
+  }
+  updateProgress();
+}
+
+function saveTestimony(locId, qi) {
+  const key = locId + '_' + qi;
+  if (state.savedTestimonies.some(t => t.key === key)) return;
+
+  const loc = LOCATIONS.find(l => l.id === locId);
+  const qObj = loc.character.questions[qi];
+
+  state.savedTestimonies.push({
+    key,
+    locName: loc.name,
+    charName: loc.character.name,
+    charRole: loc.character.role,
+    q: qObj.q,
+    a: qObj.a
+  });
+
+  refreshTestimonyList();
+
+  const saveBtn = document.getElementById(`save-${locId}-${qi}`);
+  if (saveBtn) {
+    saveBtn.textContent = '✓ Guardat';
+    saveBtn.style.background = '#4a7a4a';
+    saveBtn.disabled = true;
+  }
+}
+
+function tryGoBack() {
+  if (!state.quizPassed[state.currentLoc]) {
+    // Shake the quiz panel to hint they must pass it
+    const qp = document.getElementById('quiz-panel');
+    if (qp) {
+      qp.style.outline = '2px solid #c0392b';
+      setTimeout(() => { qp.style.outline = ''; }, 800);
+    }
+    return;
+  }
+  goBack();
+}
+
+function showPassBanner(locId) {
+  const anchor = document.getElementById('quiz-anchor-' + locId);
+  if (!anchor) return;
+  anchor.innerHTML = `
+    <div class="quiz-panel visible" id="quiz-panel">
+      <div class="quiz-pass-banner visible">✓ Test superat — podeu tornar al mapa</div>
+    </div>`;
+  unlockBack();
+}
+
+function unlockBack() {
+  const btn = document.getElementById('back-btn');
+  if (btn) btn.classList.remove('locked');
+}
+
+function showQuiz(locId) {
+  const quiz = QUIZZES[locId];
+  if (!quiz) return;
+  const anchor = document.getElementById('quiz-anchor-' + locId);
+  if (!anchor) return;
+
+  // Build quiz state — lastCorrectPos tracks where the correct answer appeared per question
+  const qState = { idx: 0, errors: 0, lastCorrectPos: {} };
+
+  function renderQuestion() {
+    if (qState.idx >= quiz.length) {
+      // All passed
+      state.quizPassed[locId] = true;
+      anchor.innerHTML = `
+        <div class="quiz-panel visible" id="quiz-panel">
+          <div class="quiz-pass-banner visible">✓ Heu superat el test! Podeu tornar al mapa.</div>
+        </div>`;
+      unlockBack();
+      updateProgress();
+      buildMap();
+      return;
+    }
+    const q = quiz[qState.idx];
+    const qKey = qState.idx;
+
+    // Shuffle options: create index array [0,1,2,...] and shuffle it (Fisher-Yates)
+    const indices = q.opts.map((_, i) => i);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+
+    // Find where the correct answer ended up after shuffle
+    let shuffledCorrect = indices.indexOf(q.correct);
+
+    // If this question was seen before, ensure the correct answer is NOT in the same position
+    if (qState.lastCorrectPos[qKey] !== undefined && shuffledCorrect === qState.lastCorrectPos[qKey]) {
+      // Pick a different position to swap with
+      const alternatives = indices.map((_, i) => i).filter(i => i !== shuffledCorrect);
+      const swapTarget = alternatives[Math.floor(Math.random() * alternatives.length)];
+      [indices[shuffledCorrect], indices[swapTarget]] = [indices[swapTarget], indices[shuffledCorrect]];
+      shuffledCorrect = swapTarget;
+    }
+
+    // Remember this position for next retry
+    qState.lastCorrectPos[qKey] = shuffledCorrect;
+
+    const optsHtml = indices.map((origIdx, displayIdx) =>
+      `<button class="quiz-option" onclick="answerQuiz(${displayIdx})">${String.fromCharCode(65+displayIdx)}. ${q.opts[origIdx]}</button>`
+    ).join('');
+    anchor.innerHTML = `
+      <div class="quiz-panel visible" id="quiz-panel">
+        <div class="quiz-title">📋 Test de comprensió</div>
+        <div class="quiz-subtitle">Responeu correctament per continuar — cal encertar les ${quiz.length} preguntes</div>
+        <div class="quiz-progress">Pregunta ${qState.idx + 1} de ${quiz.length}</div>
+        <div class="quiz-question">${q.q}</div>
+        <div class="quiz-options" id="quiz-opts">${optsHtml}</div>
+        <div class="quiz-feedback" id="quiz-fb"></div>
+        <button class="quiz-next-btn" id="quiz-next" onclick="nextQuizQ()">Següent →</button>
+        <button class="quiz-retry-btn" id="quiz-retry" onclick="retryQuiz()">↺ Tornar a intentar-ho</button>
+      </div>`;
+    // Attach answer handler
+    window.answerQuiz = function(chosen) {
+      const opts = document.querySelectorAll('.quiz-option');
+      opts.forEach(b => b.disabled = true);
+      const fb = document.getElementById('quiz-fb');
+      const nextBtn = document.getElementById('quiz-next');
+      const retryBtn = document.getElementById('quiz-retry');
+      if (chosen === shuffledCorrect) {
+        opts[chosen].classList.add('correct');
+        fb.textContent = '✓ Correcte! ' + q.fb;
+        fb.className = 'quiz-feedback ok';
+        nextBtn.classList.add('visible');
+      } else {
+        opts[chosen].classList.add('wrong');
+        opts[shuffledCorrect].classList.add('reveal');
+        fb.textContent = '✗ Incorrecte. ' + q.fb;
+        fb.className = 'quiz-feedback err';
+        qState.errors++;
+        retryBtn.classList.add('visible');
+      }
+    };
+    window.nextQuizQ = function() {
+      qState.idx++;
+      renderQuestion();
+    };
+    window.retryQuiz = function() {
+      qState.idx = 0;
+      qState.errors = 0;
+      renderQuestion();
+    };
+  }
+
+  renderQuestion();
+}
+
+
+function goBack() {
+  showScreen('main');
+  buildMap();
+  setTimeout(() => {
+    document.getElementById('screen-game').scrollIntoView({ behavior: 'smooth' });
+  }, 50);
+}
+
+function showFinal() {
+  const container = document.getElementById('final-testimonies');
+  if (state.savedTestimonies.length === 0) {
+    container.innerHTML = '<div class="empty-note">No heu guardat cap testimoni específic, però podeu usar els que recordeu de les vostres visites.</div>';
+  } else {
+    container.innerHTML = state.savedTestimonies.map((t, idx) => `
+      <div class="summary-card" id="scard-${idx}">
+        <div class="summary-header" onclick="toggleSummary(${idx})">
+          <div class="summary-meta">
+            <div class="summary-loc">${t.locName}</div>
+            <div class="summary-char">${t.charName} · ${t.charRole}</div>
+            <div class="summary-question-label">— ${t.q}</div>
+          </div>
+          <span class="summary-toggle">▾</span>
+        </div>
+        <div class="summary-body">
+          <div class="summary-q">P: ${t.q}</div>
+          <div class="summary-quote">«${t.a}»</div>
+        </div>
+      </div>
+    `).join('');
+  }
+  showScreen('final');
+}
+
+function toggleSummary(idx) {
+  const card = document.getElementById('scard-' + idx);
+  if (card) card.classList.toggle('open');
+}
+
+function restartGame() {
+  state = {
+    reporterName: state.reporterName,
+    visited: {},
+    askedQuestions: {},
+    savedTestimonies: [],
+    quizPassed: {},
+    currentLoc: null
+  };
+  buildMap();
+  refreshTestimonyList();
+  
+  document.getElementById('intro-actions').style.display = 'block';
+  document.getElementById('screen-game').style.display = 'none';
+  showScreen('main');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ════════════════════════════════════════
+// NOTEBOOK
+// ════════════════════════════════════════
+
+function toggleNotebook() {
+  document.getElementById('notebook').classList.toggle('open');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.nb-tab').forEach((t, i) => {
+    const tabs = ['testimonies', 'notes', 'context'];
+    t.classList.toggle('active', tabs[i] === tab);
+  });
+  document.querySelectorAll('.nb-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+function refreshTestimonyList() {
+  const list = document.getElementById('testimony-list');
+  if (state.savedTestimonies.length === 0) {
+    list.innerHTML = '<div class="empty-note">Encara no heu guardat cap testimoni.<br>Visiteu un lloc i entrevisteu els seus habitants.</div>';
+    return;
+  }
+  list.innerHTML = state.savedTestimonies.map((t, idx) => `
+    <div class="testimony-entry" id="tentry-${idx}">
+      <div class="testimony-header" onclick="toggleTestimony(${idx})">
+        <div class="testimony-meta">
+          <div class="testimony-loc">${t.locName}</div>
+          <div class="testimony-char">${t.charName}</div>
+          <div class="testimony-question-label">— ${t.q}</div>
+        </div>
+        <span class="testimony-toggle">▾</span>
+      </div>
+      <div class="testimony-body">
+        <div class="testimony-q">P: ${t.q}</div>
+        <div class="testimony-text">«${t.a}»</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleTestimony(idx) {
+  const entry = document.getElementById('tentry-' + idx);
+  if (entry) entry.classList.toggle('open');
+}
+
+// ════════════════════════════════════════
+// SAVE / LOAD SYSTEM (JSON ONLY)
+// ════════════════════════════════════════
+
+function buildSaveData() {
+  return {
+    version: 1,
+    groupName: state.reporterName,
+    freeNotes: document.getElementById('free-notes').value,
+    visited: state.visited,
+    askedQuestions: state.askedQuestions,
+    quizPassed: state.quizPassed,
+    savedTestimonies: state.savedTestimonies,
+    currentLoc: state.currentLoc,
+    savedAt: new Date().toISOString()
+  };
+}
+
+function showToast(message, type) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + (type || 'success');
+  toast.textContent = message;
+  container.appendChild(toast);
+  // Trigger animation
+  requestAnimationFrame(() => {
+    toast.classList.add('show');
+  });
+  // Auto-dismiss after 3 seconds
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 350);
+  }, 3000);
+}
+
+function exportToFile() {
+  const data = buildSaveData();
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const safeName = (state.reporterName || 'Corresponsal').split(' ').join('_');
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'partida_' + safeName + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Partida guardada correctament!', 'success');
+}
+
+function importFromFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (restoreState(data)) {
+        showToast('Partida carregada correctament!', 'success');
+      } else {
+        showToast('Error: el fitxer no conté dades vàlides.', 'error');
+      }
+    } catch (err) {
+      showToast('Error llegint el fitxer: ' + err.message, 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function restoreState(data) {
+  if (!data || data.version !== 1) return false;
+  state.reporterName = data.groupName || 'Corresponsal';
+  state.visited = data.visited || {};
+  state.askedQuestions = data.askedQuestions || {};
+  state.quizPassed = data.quizPassed || {};
+  state.savedTestimonies = data.savedTestimonies || [];
+  state.currentLoc = data.currentLoc || null;
+  document.getElementById('reporter-name').textContent = state.reporterName;
+  if (data.freeNotes != null) {
+    document.getElementById('free-notes').value = data.freeNotes;
+  }
+  refreshTestimonyList();
+  buildMap();
+  
+  document.getElementById('intro-actions').style.display = 'none';
+  document.getElementById('screen-game').style.display = 'block';
+  showScreen('main');
+  setTimeout(() => {
+    document.getElementById('screen-game').scrollIntoView({ behavior: 'smooth' });
+  }, 50);
+  return true;
+}
+
+// Inicializar el mapa al cargar la página por si el usuario hace scroll directamente
+buildMap();
+
+</script>
+
+<input type="file" id="import-file-input" accept=".json" style="display:none" onchange="importFromFile(event)">
+</body>
+</html>
